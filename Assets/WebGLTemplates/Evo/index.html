@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Start as a single atom and evolve into a whale, a dinosaur or a human.">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230F5C5C'/><circle cx='50' cy='50' r='20' fill='%236BFFC8'/></svg>">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0A1238; color: #fff; font: 16px system-ui, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none; }
+    #load { position: fixed; inset: 0; display: grid; place-content: center; gap: 18px; text-align: center; padding: 20px; }
+    #load h1 { margin: 0; font-size: 44px; }
+    progress { width: min(320px, 70vw); height: 10px; accent-color: #6BFFC8; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="load"><h1>{{{ PRODUCT_NAME }}}</h1><progress id="bar" max="1" value="0" aria-label="Loading"></progress><div id="note">Loading…</div></div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const canvas = document.getElementById("unity-canvas"), load = document.getElementById("load");
+    const fail = e => { load.style.display = ""; document.getElementById("note").textContent = "The game could not start: " + e; };
+    if (typeof createUnityInstance === "undefined") fail("a file is missing. Please reload the page.");
+    else createUnityInstance(canvas, {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    }, p => document.getElementById("bar").value = p).then(() => { load.style.display = "none"; canvas.focus(); }).catch(fail);
+  </script>
+</body>
+</html>
